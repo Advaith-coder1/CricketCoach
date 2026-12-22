@@ -26,6 +26,14 @@ export const PROS: Pro[] = [
   pro('pace', 'Malcolm Marshall', align('front-on', 'given as an example of a chest-on bowler', WIKI)),
   pro('pace', 'Jasprit Bumrah', align('front-on', 'described as extremely chest-on', TYPES)),
   pro('pace', 'Makhaya Ntini', align('front-on', 'given as an example of an open-chested approach', ZAP)),
+  pro('pace', 'Ellyse Perry', {
+    measure: 'armHeight', bands: ['high'], said: 'described as having a good, high-arm action',
+    source: 'https://www.thecricketmonthly.com/story/1302237/jhulan-goswami-i-want-to-lift-the-game-because-in-india-there-is-a-question-mark-over-everything-women-do',
+  }),
+  pro('pace', 'Shabnim Ismail', {
+    measure: 'frontKnee', bands: ['straight'], said: 'described as landing with a braced front leg',
+    source: 'https://bestofcricket.substack.com/p/how-mis-shabnim-ismail-became-the',
+  }),
   pro('pace', 'Lasith Malinga', {
     measure: 'armHeight', bands: ['round-arm'], said: 'described as having an extremely round-arm action',
     source: 'https://www.espncricinfo.com/print/story/971413',

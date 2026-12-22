@@ -82,6 +82,18 @@ export const SOURCES = {
     title: 'Wiltshire Cricket, balance', url: 'https://www.wiltshire-ccc.co.uk/skills-framework/balance.html',
     says: 'Advises lining up head, hands and feet in the setup, and “nose over toe” at contact.',
   },
+  injury: {
+    title: 'Systematic review of back injury in fast bowlers, 2023', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC10512628/',
+    says: 'Two of the studies found more sideways trunk bend in bowlers with back pain or injury. Most studies in the review were small or at high risk of bias, so this cannot show cause.',
+  },
+  backliftReview: {
+    title: 'Noorbhai, review of the backlift, 2020', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC7706682',
+    says: 'Reviewed 30 coaching manuals and 8 studies. Most manuals teach a straight backlift, but many top batters do not use one. The studies were small.',
+  },
+  juniorLoad: {
+    title: 'Cricket Australia junior pace bowling guidelines', url: 'https://play.cricket.com.au/community/resources/player-safety/junior-bowling-guidelines',
+    says: 'Sets limits by age for overs in a spell and in a day, and asks for rest days between bowling days.',
+  },
 } satisfies Record<string, Source>;
 
 export type SourceId = keyof typeof SOURCES;

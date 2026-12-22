@@ -27,7 +27,7 @@ export function findRelease(track: Track, arm: Hand): Moment | null {
   let best: { i: number; score: number; clear: boolean } | null = null;
   for (let i = 1; i < f.length - 1; i++) {
     const h = height[i];
-    if (!h || h.arm < 0.45) continue;
+    if (!h || h.arm < 0.3) continue;
     let low = Infinity;
     for (let k = i - 1; k >= 0 && f[i].t - f[k].t <= 0.45; k--) {
       const g = height[k];

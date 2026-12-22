@@ -1,6 +1,6 @@
 # CricketCoach: product requirements
 
-Status: draft for owner review. Last updated 2026-12-22. No app features are built yet; the live site is a placeholder page.
+Status: first build complete and experimental. Last updated 2026-12-22. Section 10 shows what is built, and section 9 what has been tested.
 
 Items marked **[assumed]** were filled in while writing this and have not been confirmed by the project owner. They are collected in section 13.
 
@@ -57,6 +57,20 @@ A club or junior player usually has a phone and a net, but no coach watching eve
 | Batting stance, head, footwork | Side-on or front-on | Yes | Feet and head visible |
 | Bat path and shot type | Side-on or front-on | Later | Needs labeled training data; a fast bat blurs |
 
+### There is no trained cricket model
+
+The site finds the body with Google's general-purpose tracker. Everything about cricket comes from written rules, each with a source and an evidence grade ([COACHING.md](COACHING.md)). It does not learn from the clips people analyze.
+
+We looked for public data to train on and found none that is both usable and labeled with coaching advice:
+
+| Data | Problem |
+|---|---|
+| DeepSportradar bowling-release set | Licensed for non-commercial research, with no changed versions allowed. It labels release, not technique |
+| CricShot10 | Clips cut from YouTube videos, shared on request. It labels the shot, not whether it was good |
+| Kaggle bowling-action sets | License could not be confirmed |
+
+Learning advice would need several hundred clips, filmed from known angles with players' written permission, each marked by at least two qualified coaches with the fault, the frame and how sure they are. A few dozen of those would already let us test the rules, which is the better first step.
+
 ### Why joint angles start as bands
 
 In a [2025 comparison with a 16-camera lab system](https://www.frontiersin.org/articles/10.3389/fspor.2025.1712332/full), MediaPipe's knee angles were off by an average of about 23 to 37 degrees. That study had one participant and general movements, not cricket, so it does not tell us our error. It is enough reason not to print "your knee was at 163°" before we have measured our own.
@@ -97,13 +111,14 @@ Analysis works without an account; signing in is needed only to save history and
 - **V3 (must):** Handle rotated phone video.
 - **V4 (must):** Detect camera movement and cuts. When found, hide speed, line and length, and keep technique feedback.
 - **V5 (must):** Handle long recordings by letting the user trim before analysis.
-- **V6 (must, webcam release):** Record from a webcam with a countdown, then analyze the recording.
+- **V6 (must):** Record from a phone's rear camera or a webcam with a countdown, then analyze the recording.
 
 ### Tracking
 
 - **T1 (must):** Track body landmarks with MediaPipe Pose Landmarker, off the main thread, with progress and a cancel button.
 - **T2 (must):** Follow the chosen player when others are in frame, and stop with a message if the player is lost.
 - **T3 (must):** Exclude low-confidence landmarks from measurements.
+- **T5 (must):** Withhold all advice for a ball or shot when the player is too small, hidden, or the tracker may have jumped to someone else. Say why and how to film it better.
 - **T4 (must):** Let the user move the detected release, front-foot landing, bounce, or contact frame. Results update immediately.
 
 ### Bowling
@@ -155,7 +170,9 @@ There is no ready-made free dataset we know of, and match footage belongs to bro
 
 Watching and noting visible features keeps us from copying footage, but it is not legal clearance. A US appeals court [allowed a fantasy baseball company to use players' names and statistics](https://law.marquette.edu/facultyblog/wp-json/wp/v2/posts/2990) without a license. That case does not settle our use, and rules differ by country, so get advice before earning money from the site.
 
-**Candidates, not yet profiled [assumed]**
+**What the first build does instead.** Eighteen professionals have draft profiles taken from published written descriptions, with a link for each feature. Most have only one or two features, so most matches are loose, and the report says so. Two are women. Two-person review is still to be done. Until then every match is labeled a draft.
+
+**Candidates for full profiles [assumed]**
 
 | Group | Candidates | Minimum at launch |
 |---|---|---|
@@ -207,7 +224,7 @@ The idea is a Strava for cricket practice: log a session, share it, and see what
 
 **Flow:** video → timestamped frames → landmarks → key moments → measurements with confidence → rules → report. Every stage after landmarks is plain code with no browser dependency, so it can be tested with recorded landmark data.
 
-**Data saved:** `profiles` (user, username, handedness, role), `sessions` (date, discipline, camera view, frame rate, app version), `deliveries` (session, key-moment times, measurements with ranges and confidence), and `findings` (session, rule, result, confidence). Friends and posts add `practice_logs`, `friendships`, `posts` (a copy of only the fields the player chose), `reactions`, `blocks` and `reports`. Professional profiles are a versioned file in the repository, not user data. Deleting a user removes all of their rows.
+**Data saved:** `profiles` (username), `account_age` (18 or over, readable only by its owner), `sessions` (a video result or a practice log: date, discipline, view, advice, clear measurements, speed range), `friendships`, `posts` (a copy of only the fields the player chose), `reactions`, `blocks` and `reports`. Professional profiles are a versioned file in the repository, not user data. Deleting a user removes all of their rows.
 
 ### Staying free
 
@@ -230,34 +247,38 @@ No accuracy claim appears on the site until it comes from this process.
 5. **Advice:** a qualified coach reviews reports on at least 20 clips and marks each finding right, wrong or unclear.
 6. **Closest professional:** two people profile each professional separately and agree on at least 80% of features. Across one player's session, at least 80% of deliveries give the same name. **[assumed]**
 
-### Footage available now
+### Results so far
 
-Nine private test clips are available outside the repository. Two longer indoor batting clips still need to be added.
+These are small checks on private clips, not proof of accuracy.
 
-| Clips | Content | Useful for |
-|---|---|---|
-| Net set (6 clips) | Net bowling from behind, 30 fps, no sound | Line, comparing deliveries, small-player tracking |
-| Outdoor clip | Outdoor bowling from behind, 30 fps | Pitch marking, release |
-| Indoor clip | Indoor batting; someone crosses in front | Stance, losing and recovering the player |
-| Field clip | Several people, moving camera, 848×478 | Player selection, refusing speed |
+| Check | Result |
+|---|---|
+| Bowler followed through release, 7 balls from behind | 7 of 7 |
+| Release within one frame of a hand label at 30 fps, tracker run outside the browser | 7 of 7. **The release finder was tuned on these same clips**, so expect worse on new ones |
+| Release from other starting frames, in Chrome, 8 runs on 3 of those balls | 7 of 8 within 1.5 frames. The miss was marked as uncertain |
+| Right player offered first, 8 clips | 8 of 8, after fixing netting and a tree being mistaken for people |
+| Batting shot found at the right moment | 1 of 1 clear shot. Far too few to judge |
+| Batter about 80 pixels tall in match highlights | Tracking failed. The site now declines to coach it |
+| Side-on bowling, front leg, stride and speed on real video | **Not tested.** No suitable footage |
+| Coach review of advice | **Not done** |
 
-**Missing:** side-on bowling, spin bowling confirmed as such, anything at 60 fps or higher, and any delivery with a known speed. These block sign-off on speed and front-leg feedback, but not the start of building.
+### Footage available
+
+Ten private clips: six net-bowling and one match-bowling clip from behind, all hand-held at 30 fps; one indoor batting clip; one field clip; and one highlights reel with small, distant batters.
+
+**Missing:** side-on bowling, confirmed spin bowling, anything at 60 fps or higher, clear full-size batting, and any delivery with a known speed.
 
 ## 10. Release plan
 
-| Release | Contents | Done when |
+| Stage | Contents | State |
 |---|---|---|
-| 0. Tracking proof | Body tracking runs on the existing clips | The bowler is tracked through release on at least 5 of the 7 behind-view clips, or we know why not |
-| 1. Bowling from uploads | V1–V5, T1–T4, B1–B4, C1–C5, S1–S7 with named bowlers | Key-moment and closest-professional targets met; speed and angles labeled "experimental" if side-on footage is still missing |
-| 2. Accounts and history | H1–H4, privacy page | One user cannot read another's data, shown by an automated test; deletion works |
-| 3. Webcam | V6 | Works on current Chrome, Edge and Safari |
-| 4. Batting | A1, A2, named batters | Coach review complete on batting clips |
-| 5. Friends and posts | F1–F8, then F9 | Age rule decided; automated tests show that non-friends, blocked users and signed-out visitors cannot read a friends-only post; reports reach a person |
-| 6. Later | B5, B6, A3, S8, F10 | Planned separately |
-
-Release 0 comes first because the bowler is small in the net clips. If tracking fails there, the filming guide and the product's promises have to change.
-
-Friends and posts come after batting because a feed needs something worth posting and people to see it. They depend only on release 2, so they can move earlier if wanted.
+| 1. Bowling | V1 to V5, T1 to T5, B1 to B4, C1 to C5, S1 to S4, S6, S7 | Built. Front-foot landing, stride and speed are untested on real side-on video |
+| 2. Batting | A1, A2, named batters | Built. Barely tested |
+| 3. Recording | V6 | Built. Tested with a simulated camera in Chrome, not yet on a real phone |
+| 4. Accounts and history | H1 to H4 | Built, with access rules tested. Waiting for Google sign-in to be turned on |
+| 5. Friends and posts | F1 to F8 | Built for adults. Needs sign-in, and a named person to read reports |
+| 6. Proof | Section 9 checks on new footage, coach review, S5 | Next |
+| 7. Later | B5, B6, A3, S8, F9, F10 | Planned separately. The database already supports F9, but the site does not offer it |
 
 ## 11. Success measures
 
@@ -292,9 +313,8 @@ Friends and posts come after batting because a feed needs something worth postin
 4. The app is React, Vite and TypeScript.
 5. The numeric targets in sections 9 and 11.
 6. Posts carry results only, with no captions or comments at first.
-7. Friends and posts are built after batting.
-8. The candidate professionals in section 6.
+7. The candidate professionals in section 6.
 
-**Needs a decision:** whether friends and posts open to adults first (recommended) or to everyone 13 and over after legal advice.
+**Needs a decision:** whether friends and posts stay adults-only (how it is built, and recommended) or open to everyone 13 and over after legal advice.
 
 **Still open:** the handedness of the player in each test clip, whether a radar gun is available, and who the reviewing coach will be.

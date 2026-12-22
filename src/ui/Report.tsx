@@ -87,6 +87,9 @@ export function Report({ account, setup, clips, failed, onSet, onAdd, onRecord, 
           {items.length === 0 && (
             <section><h2>No shots found</h2><p>We look for fast hands after a still stance. Check that the whole batter is visible, then choose a part of the video with a clear shot.</p></section>
           )}
+          {!batting && items.some((x) => x.keyMoments.some((k) => k.id === 'release' && !k.sure)) && (
+            <p className="warn">We are not sure of the release in {items.filter((x) => x.keyMoments.some((k) => k.id === 'release' && !k.sure)).map((x) => x.name.toLowerCase()).join(', ')}. Check it in the video and set it yourself if it is wrong. Until then, that ball counts for less in the advice.</p>
+          )}
           {!batting && current && !current.keyMoments.length && (
             <section><h2>We could not find the release</h2><p>Step through the video to the last frame with the ball in the hand, then choose “Set this as release”. If this is the wrong person, start over and pick the bowler while they are close to the crease.</p></section>
           )}
@@ -199,6 +202,17 @@ export function Report({ account, setup, clips, failed, onSet, onAdd, onRecord, 
             </section>
           )}
           {measured && <SaveSession account={account} setup={setup} items={items} read={read} speeds={speeds} match={match} fps={clip.info!.fps} />}
+          {discipline === 'pace' && measured && (
+            <details>
+              <summary>Under 19? How much to bowl</summary>
+              <p>Fast bowling loads a growing back. Cricket Australia’s guidelines give these limits:</p>
+              <table>
+                <thead><tr><th scope="col">Age group</th><th scope="col">Overs in a spell</th><th scope="col">Overs in a day</th></tr></thead>
+                <tbody>{[['Under 11', 2, 4], ['11 to 13', 4, 8], ['13 to 15', 5, 12], ['15 to 17', 5, 16], ['17 to 19', 6, 18]].map(([a, x, y]) => <tr key={a}><th scope="row">{a}</th><td>{x}</td><td>{y}</td></tr>)}</tbody>
+              </table>
+              <p>Under 17s should rest the day after bowling, and bowl on no more than 3 days a week, counting practice. <a href={SOURCES.juniorLoad.url} target="_blank" rel="noreferrer">Read the full guidelines</a>. Your own country or league may have different rules.</p>
+            </details>
+          )}
           <p className="quiet">If something hurts, stop and see a medical professional. This does not replace a coach who can watch you in person.</p>
         </div>
       </div>

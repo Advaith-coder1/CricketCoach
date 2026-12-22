@@ -91,7 +91,7 @@ function findPlayers(lm: PoseLandmarker, s: VideoSample): Pt[][] {
   const biggest = found.sort((a, b) => boxOf(b).size - boxOf(a).size).slice(0, 10);
   return biggest.filter((p) => {
     const b = boxOf(p);
-    return [1.5, 2.1].every((zoom) => {
+    return [1.5, 2.1].some((zoom) => {
       const crop = Math.min(b.size * zoom, Math.max(W, H));
       const place = (c: number, max: number) => Math.max(0, Math.min(c - crop / 2, Math.max(0, max - crop)));
       return detect(lm, s, { x: place(b.cx, W), y: place(b.cy, H), side: crop }).some((q) => {

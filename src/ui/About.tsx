@@ -30,6 +30,10 @@ export default function About() {
       <h2>Your video stays with you</h2>
       <p>The analysis runs in your browser. Your video, pictures from it and the points on your body are never uploaded. The tracking software downloads from Google the first time you use it. If you save a result to your account, we store the advice and measurements only.</p>
 
+      <h2>What we keep if you have an account</h2>
+      <p>Google signs you in, so our account service, Supabase, holds your name, email address and picture. Other players never see them. We store your username, whether you are 18 or over, your saved results, your friends and your posts. Friends see only what you post. You can delete one result, or your whole account and everything in it, at any time.</p>
+      <p>To ask a question, report a mistake, or ask us to remove a professional’s name, <a href="https://github.com/Advaith-coder1/CricketCoach/issues" target="_blank" rel="noreferrer">open an issue on GitHub</a>. Issues are public, so leave out personal details.</p>
+
       <h2>The coaching rules</h2>
       {(['pace', 'spin', 'batting'] as const).map((g) => (
         <details key={g}>
@@ -45,7 +49,7 @@ export default function About() {
       ))}
 
       <h2>The professionals</h2>
-      <p>We compare how you move with published descriptions of these players. The comparison is about style, not ability. They are all drafts, not yet checked against video. None of these players has endorsed this site, and we have no connection with them. There are no women on the list yet, because we have not found published descriptions detailed enough to use.</p>
+      <p>We compare how you move with published descriptions of these players. The comparison is about style, not ability. They are all drafts, not yet checked against video. None of these players has endorsed this site, and we have no connection with them. Only two women are on the list so far, because we found few published descriptions detailed enough to use.</p>
       <p>{PROS.map((p) => p.name).join(', ')}.</p>
     </div>
   );

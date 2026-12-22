@@ -99,7 +99,7 @@ const bowling = (group: 'pace' | 'spin'): Rule[] => [
     id: `${group}-lean-large`, group, measure: 'sideLean', bands: ['large'], kind: 'fix', weight: 6,
     title: 'Lean over less at the crease',
     seen: 'Your upper body was leaning a long way sideways at release.',
-    why: 'Bowlers often lean to force the arm higher. The height gained can cost balance. Let the arm come over naturally beside your head instead.',
+    why: 'Bowlers often lean to force the arm higher. The height gained can cost balance. Let the arm come over naturally beside your head instead. Some small studies also found more sideways bend in bowlers with back injuries, though they cannot show that it was the cause.',
     cue: 'Tall front side.',
     drill: {
       name: 'Kneeling arm swing',
@@ -107,7 +107,7 @@ const bowling = (group: 'pace' | 'spin'): Rule[] => [
       dose: '2 sets of 8, then 6 balls from a walk-in.',
     },
     check: 'From behind, your trunk should look closer to upright at release.',
-    evidence: 'coaching', sources: ['fallingAway'],
+    evidence: 'mixed', sources: ['fallingAway', 'injury'],
   },
   {
     id: `${group}-front-arm-low`, group, measure: 'frontArm', bands: ['low'], kind: 'fix', weight: 6,
@@ -357,6 +357,20 @@ export const RULES: Rule[] = [
     seen: 'Your feet were about shoulder width apart as you waited.',
     why: 'That is a balanced base for moving either way.',
     evidence: 'coaching', sources: ['stance'],
+  },
+  {
+    id: 'bat-hands-high', group: 'batting', measure: 'backlift', bands: ['high'], kind: 'note', weight: 2,
+    title: 'You have a high backlift',
+    seen: 'Your hands went up near your shoulders before the shot.',
+    why: 'A high backlift gives the bat a longer path to swing through, but takes more time to bring down. Change it only if you are often late on fast or full balls.',
+    evidence: 'coaching', sources: ['backliftReview'],
+  },
+  {
+    id: 'bat-hands-low', group: 'batting', measure: 'backlift', bands: ['low'], kind: 'note', weight: 2,
+    title: 'You have a low backlift',
+    seen: 'Your hands stayed near your waist before the shot.',
+    why: 'A short backlift is quick to bring down, but gives the bat less room to gather speed. Try a slightly higher one if your drives do not travel, and compare.',
+    evidence: 'coaching', sources: ['backliftReview'],
   },
   {
     id: 'bat-eyes-tilted', group: 'batting', measure: 'eyeLine', bands: ['steep'], kind: 'fix', weight: 6,

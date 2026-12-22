@@ -4,9 +4,16 @@ CricketCoach is a free website that analyzes cricket bowling and batting from on
 
 ## Current state
 
-Planning. The only page is `index.html`, a placeholder that keeps the live site up. There is no application code yet, so there are no commands to run. When you scaffold the app, replace this section with the real install, dev, test, type-check and build commands.
+The first build works: uploads, phone recording, tracking, reports, and the code for accounts, history and friends. Google sign-in is not turned on in Supabase yet, so the account pages say sign-in is not open. Batting and side-on bowling have barely been tested on real footage. PRD section 9 has the results so far.
 
-Vercel deploys every push to `main` to the live site. Work on a branch, and check the live site after merging. Replace the placeholder only with a page that works.
+| Command | Use |
+|---|---|
+| `npm install`, `npm run dev` | Set up and run locally |
+| `npm run typecheck`, `npm test` | Check before every commit |
+| `npm run build` | What Vercel runs |
+| `npm run docs` | Rewrite `docs/COACHING.md` after changing rules, sources or professionals |
+
+Vercel deploys every push to `main` to the live site. Work on a branch, and check the live site after merging.
 
 ## Rules that must not be broken
 
@@ -19,27 +26,35 @@ Vercel deploys every push to `main` to the live site. Work on a branch, and chec
 7. **Test clips are private.** They show other people. Never commit them or use them in screenshots. Keep them in `test-clips/`, which must be in `.gitignore`.
 8. **Nothing is shared by default.** Saved sessions are private, posting is a separate action, and a post's default audience is friends.
 
-## Planned stack
+## Stack
 
-TypeScript (strict), React, Vite, `@mediapipe/tasks-vision`, Supabase (sign-in and saved results), Vercel (static hosting), Vitest. Use npm.
+TypeScript (strict), React, Vite, `@mediapipe/tasks-vision`, `mediabunny` (reads frames with their timestamps), Supabase, Vercel, Vitest. Use npm. Imports include the `.ts` or `.tsx` ending, so scripts can run source files directly with Node.
 
-## Planned layout
+## Layout
 
 ```
 src/
-  video/       decoding, timestamps, rotation, camera-movement checks
-  tracking/    MediaPipe worker, player selection
-  analysis/    key moments, measurements, repeatability (no browser APIs)
-  coaching/    rules, drills, matching (no browser APIs)
+  tracking/    worker that decodes video and runs MediaPipe, player following, camera movement
+  analysis/    key moments, measurements, tracking quality, speed (no browser APIs)
+  coaching/    rules, sources, choosing advice, matching (no browser APIs)
   pros/        professional profiles as data, with sources
-  social/      practice logs, friends, posts
-  data/        Supabase client and queries
+  data/        Supabase client, account state and queries
   ui/          pages and components
 supabase/migrations/
-docs/PRD.md
+tests/
 ```
 
 `analysis/`, `coaching/` and `pros/` must not import React, the DOM or Supabase. This is what lets them be tested from recorded landmarks.
+
+## Lessons from real footage
+
+- **Follow the player with a zoomed crop.** On whole frames the tracker finds a distant bowler about half the time.
+- **Refuse bad tracking.** With a player about 80 pixels tall, the tracker jumped to other people and the coach gave confident, wrong advice. `analysis/quality.ts` now withholds everything in that case. Do not loosen it without testing on small players.
+- **A moving camera fakes footwork.** Anything that compares positions across time is withheld when the camera moves. The list is in `analysis/session.ts`.
+- **Netting and trees look like people once.** `findPlayers` takes a second look before offering anyone.
+- **Release confidence carries through.** If release is a guess, every reading becomes low confidence.
+- **Use the "full" model.** On our clips, "lite" and "heavy" each found release in 5 of 7, and "full" in 7 of 7.
+- **From behind, front-foot landing cannot be found reliably.** It is only looked for from side-on.
 
 ## Domain details that are easy to get wrong
 
@@ -58,14 +73,15 @@ Each rule is data: an ID, discipline, required view, input measurement, threshol
 ## Closest professional
 
 - Read "Closest professional" in PRD section 6 first.
-- Profiles are data: name, group, handedness, feature values, source links, date and both reviewers. **Never fill in a profile from memory or guess a feature.** A professional without two reviewers stays out of the live list.
+- Profiles are data: name, group, handedness, feature values, source links, date and both reviewers. **Never fill in a profile from memory or guess a feature.** A profile without two reviewers is a draft, and the report must say so.
 - Do not download or commit footage or photos of professionals, or use team logos.
 - Match only on features visible in the user's footage. Show the shared features and match strength. If too few are visible, return "not enough visible" with no name.
 - Every match says it describes movement, not ability.
 
 ## Friends and posts
 
-- Do not open these features to users until the age rule in PRD section 13 is decided.
+- Friends is open to adults only. The setting is `friends_open_to` in `private.settings`. Do not change it without the decision in PRD section 13.
+- Posts are made only by the `share_session` database function, which copies the chosen fields. Clients cannot insert posts.
 - A post stores a copy of only the fields the player chose. Never join from a post to the full session when showing it to someone else.
 - Enforce friendship, blocks and audience in row-level security, not only in the interface.
 - Test reading a post as a friend, a non-friend, a blocked user, a removed friend and a signed-out visitor.

@@ -54,5 +54,5 @@ export function coach(group: Rule['group'], clips: Clip[]): Coaching {
     const all = maps.map((m) => m.get(id)!).filter(Boolean);
     return all.every((m) => m.value === null) ? [all[0]] : [];
   });
-  return { fixes, more, strengths: pick('strength').slice(0, 3), notes: pick('note'), unmeasured };
+  return { fixes, more, strengths: pick('strength').filter((f) => f.confidence !== 'low').slice(0, 3), notes: pick('note'), unmeasured };
 }

@@ -23,6 +23,9 @@ const NEEDS_STILL_CAMERA = ['footwork', 'headDrop', 'forwardLean', 'kneeChange',
 const steadyOnly = (ms: Measurement[], moving: boolean) => (!moving ? ms : ms.map((m) => (
   m.value !== null && NEEDS_STILL_CAMERA.includes(m.id) ? missing(m.id, m.label, 'The camera moved. Rest the phone on something to measure this.') : m)));
 
+/** If the release frame is a guess, so is everything read around it. */
+const unsure = (ms: Measurement[]) => ms.map((m): Measurement => (m.value === null ? m : { ...m, confidence: 'low' }));
+
 const extreme = (track: Track, from: number, to: number, fn: (i: number) => number): number | null => {
   let best: { i: number; v: number } | null = null;
   track.frames.forEach((f, i) => {
@@ -46,7 +49,7 @@ export function analyzeDelivery(raw: Track, arm: Hand, view: View, name: string,
   if (r === undefined) return { id, name, measurements: measured, keyMoments: [], momentFor: () => null };
   const tr = f[r].t, F = limbs(other(arm));
   const problem = trackingProblem(raw, tr - 0.5, tr + 0.3) ?? undefined;
-  const measurements = problem ? withheld(measured, problem) : measured;
+  const measurements = problem ? withheld(measured, problem) : moments.release!.confidence === 'low' ? unsure(measured) : measured;
   const p = (i: number) => f[i].pts!;
   const gather = extreme(track, tr - 0.6, tr - 0.12, (i) => (shoulders(p(i)).y - p(i)[F.wrist].y) / torsoScale(track, i));
   const follow = extreme(track, tr + 0.06, tr + 0.5, (i) => -(hips(p(i)).y - shoulders(p(i)).y) / torsoScale(track, i));
