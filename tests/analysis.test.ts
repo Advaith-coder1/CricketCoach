@@ -4,6 +4,8 @@ import { measureBowling, repeatability } from '../src/analysis/bowling.ts';
 import { angleAt, clean, tilt } from '../src/analysis/geometry.ts';
 import { measure } from '../src/analysis/measure.ts';
 import { findBowlingMoments, findRelease } from '../src/analysis/moments.ts';
+import { trackingProblem } from '../src/analysis/quality.ts';
+import { analyzeDelivery, analyzeShots } from '../src/analysis/session.ts';
 import { estimateSpeed } from '../src/analysis/speed.ts';
 import type { Hand, Measurement, Track, View } from '../src/analysis/types.ts';
 import { delivery, drive, flip, standing } from './synthetic.ts';
@@ -140,5 +142,41 @@ describe('batting', () => {
   });
   it('refuses footwork from the front', () => {
     expect(get(bat({}, 'front').ms, 'footwork')).toMatchObject({ value: null, reason: expect.stringContaining('square') });
+  });
+});
+
+describe('tracking too poor to coach from', () => {
+  const scaled = (t: Track, k: number): Track => ({ ...t, frames: t.frames.map((f) => ({ ...f, pts: f.pts && f.pts.map((p) => ({ x: p.x * k, y: p.y * k, v: p.v })) })) });
+  const read = (t: Track) => analyzeDelivery(t, 'right', 'behind', 'Ball 1', 'a');
+  it('accepts a clean clip', () => {
+    expect(trackingProblem(delivery(), 1.5, 2.3)).toBeNull();
+    expect(read(delivery()).problem).toBeUndefined();
+    expect(analyzeShots(drive(), 'right', 'side', 'a')[0].problem).toBeUndefined();
+  });
+  it('gives no measurements when the player is tiny', () => {
+    const a = read(scaled(delivery(), 0.2));
+    expect(a.problem).toMatch(/too small/);
+    expect(a.measurements.every((m) => m.value === null)).toBe(true);
+    const s = analyzeShots(scaled(drive(), 0.2), 'right', 'side', 'a')[0];
+    expect(s.measurements.every((m) => m.value === null)).toBe(true);
+  });
+  it('gives no measurements when the player was mostly hidden', () => {
+    const t = delivery();
+    t.frames = t.frames.map((f, i) => (f.t > 1.4 && f.t < 2.4 && i % 2 ? { ...f, pts: null } : f));
+    expect(read(t).problem).toMatch(/hidden or lost/);
+  });
+  it('gives no measurements when tracking starts too late', () => {
+    expect(trackingProblem({ ...delivery(), frames: delivery().frames.filter((f) => f.t > 1.9) }, 1.5, 2.3)).toMatch(/hidden or lost/);
+  });
+  it('leaves out what a moving camera would fake', () => {
+    const at = (moving: boolean) => analyzeShots(drive(), 'right', 'side', 'a', moving)[0].measurements;
+    const value = (moving: boolean, id: string) => at(moving).find((m) => m.id === id)!.value;
+    for (const id of ['footwork', 'headDrop']) { expect(value(false, id)).not.toBeNull(); expect(value(true, id)).toBeNull(); }
+    expect(value(true, 'finish')).not.toBeNull();
+  });
+  it('notices a jump to another person', () => {
+    const t = delivery();
+    t.frames = t.frames.map((f) => (f.t > 2.05 && f.pts ? { ...f, pts: f.pts.map((p) => ({ ...p, x: p.x + 250 })) } : f));
+    expect(trackingProblem(t, 1.5, 2.3)).toMatch(/another person/);
   });
 });

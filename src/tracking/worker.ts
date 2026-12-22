@@ -87,7 +87,19 @@ function findPlayers(lm: PoseLandmarker, s: VideoSample): Pt[][] {
   for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
     add(detect(lm, s, { x: ((W - side) * i) / (nx - 1), y: ((H - side) * j) / (ny - 1), side }));
   }
-  return found.sort((a, b) => boxOf(b).size - boxOf(a).size).slice(0, 8);
+  // Trees and netting can look like a person once. Keep only those still there on a second, closer look.
+  const biggest = found.sort((a, b) => boxOf(b).size - boxOf(a).size).slice(0, 10);
+  return biggest.filter((p) => {
+    const b = boxOf(p);
+    return [1.5, 2.1].every((zoom) => {
+      const crop = Math.min(b.size * zoom, Math.max(W, H));
+      const place = (c: number, max: number) => Math.max(0, Math.min(c - crop / 2, Math.max(0, max - crop)));
+      return detect(lm, s, { x: place(b.cx, W), y: place(b.cy, H), side: crop }).some((q) => {
+        const g = boxOf(q), torsoShift = Math.hypot((q[23].x + q[24].x - p[23].x - p[24].x) / 2, (q[23].y + q[24].y - p[23].y - p[24].y) / 2);
+        return g.size / b.size > 0.7 && g.size / b.size < 1.4 && torsoShift < b.size * 0.15;
+      });
+    });
+  }).slice(0, 8);
 }
 
 function thumb(s: VideoSample): Thumb {
