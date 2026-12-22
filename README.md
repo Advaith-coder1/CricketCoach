@@ -2,21 +2,22 @@
 
 Film yourself bowling or batting with one camera, and find out what to work on next.
 
-> **Status: planning.** There is no working app yet. This page describes what is being built.
+> **Status: planning.** There is no working app yet, and the [live site](https://cricketcoach-seven.vercel.app) is a placeholder. This page describes what is being built.
 
 ## What it will do
 
 - **Bowling, pace and spin:** front-leg shape, head position, release and how repeatable your action is, plus an estimated speed when the footage allows it.
 - **Batting:** stance, balance, head position and footwork.
 - **Coaching:** your strengths, the one or two fixes that matter most, and a drill for each, shown on a frame from your own video.
-- **Style match:** the type of player you move like, such as a side-on fast bowler or a front-foot driver.
+- **Closest professional:** the pro whose style yours most resembles, and the features you share. It describes how you move, not how good you are.
 - **Progress:** sign in to save results and compare sessions.
+- **Practice with friends:** log sessions, add friends, and share what you are working on. Posts go to friends only unless you choose otherwise.
 
 You will be able to upload a video or use a webcam. It is planned to be free to use.
 
 ## Your video stays with you
 
-Analysis runs in your browser. Your video is never uploaded. If you sign in, only the results are saved, and you can delete them at any time.
+Analysis runs in your browser. Your video is never uploaded. If you sign in, only the results are saved, and you can delete them at any time. Nothing is shared until you post it, and posts contain results, never video.
 
 ## What it can't do
 
@@ -40,15 +41,20 @@ Keep the phone still, fit the whole body in the frame, and use 60 or 120 frames 
 ## Roadmap
 
 1. Prove body tracking works on real net footage
-2. Bowling analysis from uploaded videos
+2. Bowling analysis from uploaded videos, with named professional matches
 3. Accounts and saved history
 4. Webcam
-5. Batting
-6. Later: automatic ball tracking, shot type, and named professional comparisons
+5. Batting, with named professional matches
+6. Friends and practice posts
+7. Later: automatic ball tracking, shot type, and clubs
 
 ## Built with
 
 TypeScript, React, Vite, [MediaPipe](https://developers.google.com/edge/mediapipe/solutions/vision/pose_landmarker), [Supabase](https://supabase.com) and [Vercel](https://vercel.com). These are planned choices until the first code lands. Setup instructions will be added then.
+
+## About the professionals
+
+Matches will be based on publicly visible features of each player's style. The professionals named are not affiliated with CricketCoach and have not endorsed it.
 
 ## Documents
 

@@ -1,12 +1,12 @@
 # CricketCoach: product requirements
 
-Status: draft for owner review. Last updated 2026-12-22. Nothing is built yet.
+Status: draft for owner review. Last updated 2026-12-22. No app features are built yet; the live site is a placeholder page.
 
 Items marked **[assumed]** were filled in while writing this and have not been confirmed by the project owner. They are collected in section 13.
 
 ## 1. Summary
 
-CricketCoach is a free public website that analyzes a cricketer's bowling or batting from one camera. The player uploads a video or uses a webcam. The site tracks their body, measures what the footage supports, and returns strengths, the one or two fixes that matter most, a drill for each, and the playing style they most resemble. Signed-in players can save results and see whether they are improving.
+CricketCoach is a free public website that analyzes a cricketer's bowling or batting from one camera. The player uploads a video or uses a webcam. The site tracks their body, measures what the footage supports, and returns strengths, the one or two fixes that matter most, a drill for each, and the professional whose style theirs most resembles. Signed-in players can save results, see whether they are improving, and share practice sessions with friends.
 
 The video is analyzed in the player's own browser and is never uploaded.
 
@@ -19,6 +19,7 @@ A club or junior player usually has a phone and a net, but no coach watching eve
 | Player practicing in the nets (main user) | Specific feedback on their own action, and proof that it is changing |
 | Player with a match recording | Technique feedback from footage they did not set up for analysis |
 | Coach or parent | A clear frame and explanation they can discuss with the player |
+| Group of teammates | A reason to keep practicing, by seeing each other's sessions |
 
 ## 3. Goals and non-goals
 
@@ -29,6 +30,8 @@ A club or junior player usually has a phone and a net, but no coach watching eve
 3. Show how certain each number is, and say "can't measure this" when the footage does not support it.
 4. Cost nothing to run or use at launch scale.
 5. Keep players' videos on their own devices.
+6. Name the professional each player moves most like.
+7. Help friends keep each other practicing.
 
 **Non-goals**
 
@@ -36,7 +39,8 @@ A club or junior player usually has a phone and a net, but no coach watching eve
 - Judging whether a bowling action is legal.
 - Predicting or diagnosing injury.
 - Analyzing YouTube links. An embedded player does not let the site read its frames.
-- Native phone apps, payments, social features, or betting features.
+- Native phone apps, payments or betting features.
+- Private messaging, video sharing, or a feed of strangers chosen by an algorithm.
 
 "Perfect" analysis was the original ask. It is not achievable from one camera, so the standard here is measured accuracy, honest ranges, and no invented numbers.
 
@@ -77,9 +81,10 @@ Errors in the distance and camera angle add to this. Speed is always shown as a 
 4. If several people are visible, tap the player to analyze.
 5. The site finds each delivery or shot. The user can correct the key moments.
 6. For speed, line or length, the user marks known points on the pitch.
-7. Read the report. Sign in to save it.
+7. Read the report, including the closest professional. Sign in to save it.
+8. Optionally, post the session to friends.
 
-Analysis works without an account; signing in is needed only to save history. **[assumed]**
+Analysis works without an account; signing in is needed only to save history and use friends and posts. **[assumed]**
 
 ## 6. Requirements
 
@@ -126,25 +131,67 @@ Analysis works without an account; signing in is needed only to save history. **
 
 C4 matters because the evidence is mixed. A [study of 20 elite men](https://dspace.lboro.ac.uk/2134/12151) linked a straighter front knee to faster bowling. A [study of 18 junior bowlers](https://pmc.ncbi.nlm.nih.gov/articles/PMC12899921/) found front knee angle had only a small, non-significant effect, with run-up speed the strongest predictor. The site should not tell a junior that straightening their knee will add pace.
 
-### Style comparison
+### Closest professional
 
-- **S1 (must):** Match the player to a style type, such as "side-on fast bowler" or "front-foot driver", and show which features drove the match.
-- **S2 (must):** Say "no clear match" when none is close.
-- **S3 (later):** Name the closest professional. This needs measurements of each player from clips we are allowed to use, filmed at comparable angles.
-- **S4 (must):** State that a match describes movement, not ability.
+Every bowling report names a professional from the first bowling release, and every batting report from the batting release.
+
+- **S1 (must):** Name the closest professional and list the features the two share, such as "both side-on at the crease with a high arm".
+- **S2 (must):** Show the strength of the match: strong, partial or loose. If too few features are visible in the footage, say so instead of naming someone.
+- **S3 (must):** State beside every match that it describes movement, not ability.
+- **S4 (must):** Compare pace bowlers with pace bowlers, spinners with spinners, and batters with batters. Mirror left-handers so handedness does not limit the match, and say when that was done.
+- **S5 (must):** Include women and men, and left- and right-handers, in each group.
+- **S6 (must):** Use names only. No photos, video, team logos or signatures. State that the professionals are not affiliated with the site and have not endorsed it.
+- **S7 (must):** Record the source, date and reviewers for every professional's profile, and remove a professional on request.
+- **S8 (later):** Compare measured angles and timing, using clips we have permission to analyze.
+
+**How each professional is profiled**
+
+There is no ready-made free dataset we know of, and match footage belongs to broadcasters and boards. So the first version compares visible style, not lab measurements:
+
+1. Define 8 to 10 features a person can see and our tracker can also detect. For bowling: body alignment at the crease, arm height, front-leg shape, trunk lean, head position, run-up length and follow-through. For batting: stance width, bat lift, head position, first movement and front- or back-foot preference.
+2. Two people watch each professional in several deliveries or shots from official sources and record each feature separately. They compare answers and settle differences.
+3. Save only the feature values, the links watched and the reviewers. Do not download, store or republish the footage.
+4. Where a clip carries a license that allows it, or its owner gives permission, run it through our own tracker to check the hand-recorded values.
+
+Watching and noting visible features keeps us from copying footage, but it is not legal clearance. A US appeals court [allowed a fantasy baseball company to use players' names and statistics](https://law.marquette.edu/facultyblog/wp-json/wp/v2/posts/2990) without a license. That case does not settle our use, and rules differ by country, so get advice before earning money from the site.
+
+**Candidates, not yet profiled [assumed]**
+
+| Group | Candidates | Minimum at launch |
+|---|---|---|
+| Pace | Jasprit Bumrah, James Anderson, Glenn McGrath, Mitchell Starc, Shaheen Afridi, Lasith Malinga, Ellyse Perry, Jhulan Goswami | 8 |
+| Spin | Shane Warne, Muttiah Muralitharan, Ravichandran Ashwin, Nathan Lyon, Rashid Khan, Sophie Ecclestone | 6 |
+| Batting | Virat Kohli, Steve Smith, Kane Williamson, Joe Root, Babar Azam, Kumar Sangakkara, David Warner, Smriti Mandhana, Meg Lanning, Beth Mooney | 10 |
 
 ### Accounts and history
 
 - **H1 (must):** Sign in with Google through Supabase Auth. **[assumed]** Supabase's built-in email sends [2 messages an hour, only to project team members](https://supabase.com/docs/guides/auth/auth-smtp), so public email sign-in would need a separate email service.
-- **H2 (must):** Save results only: measurements, advice, style match, date and settings. Never save video or frames.
+- **H2 (must):** Save results only: measurements, advice, closest professional, date and settings. Never save video or frames.
 - **H3 (must):** Show progress on each fix across sessions, comparing only sessions filmed from the same view.
 - **H4 (must):** Let users delete one session, or their account and all its data, without contacting anyone.
+
+### Friends and practice posts
+
+The idea is a Strava for cricket practice: log a session, share it, and see what friends are working on.
+
+- **F1 (must):** Log a practice session with or without a video: date, length, bowling or batting, balls bowled or faced, and focus.
+- **F2 (must):** Add a friend by exact username or invite link. Both people must agree. There is no public directory or suggested strangers.
+- **F3 (must):** Saved sessions are private. Posting is a separate choice, and each post goes to friends only by default.
+- **F4 (must):** A post contains results only: the practice log and, if the player selects them, strengths, the current fix, progress and closest professional. It never contains video, frames or body landmarks, because those stay on the device. Speed can be included only with its range.
+- **F5 (must):** Show a preview of exactly what friends will see before posting. Posts can be edited, hidden or deleted.
+- **F6 (must):** Show friends' posts newest first. Friends can give one simple reaction. There are no comments, captions or messages in the first version, which keeps moderation manageable for one person. **[assumed]**
+- **F7 (must):** Remove, block and report. Blocking hides both people from each other immediately. Reports go to a named person who checks them. Reportable content is limited to usernames, since posts have no free text.
+- **F8 (must):** Never show location, age, or anyone else in the player's footage.
+- **F9 (should):** A "public" setting that lets anyone with the link see a post. Off by default and unavailable to under-18s. **[assumed]**
+- **F10 (later):** Clubs, shared challenges, comments, and a short skeleton animation. The last would need a change to the rule on storing body landmarks.
 
 ## 7. Privacy and safety
 
 - Video and frames stay in the browser. No analytics event may contain them or body landmarks.
 - Each user can read and change only their own rows, enforced by database row-level security.
-- Accounts are for ages 13 and over at launch. **[assumed]** US children's privacy law ([COPPA](https://www.finnegan.com/en/insights/articles/coppas-amended-rule-is-now-in-full-effect-what-operators-need-to-know.html)) applies to services directed at under-13s or that knowingly collect their data. Younger players can use the site without an account. Get advice before marketing to juniors, and check the rules of other countries before promoting it there.
+- Accounts are for ages 13 and over. **[assumed]** US children's privacy law ([COPPA](https://www.finnegan.com/en/insights/articles/coppas-amended-rule-is-now-in-full-effect-what-operators-need-to-know.html)) applies to services directed at under-13s or that knowingly collect their data. Younger players can use the site without an account. Get advice before marketing to juniors, and check the rules of other countries before promoting it there.
+- **Friends and posts need a stricter age rule than analysis does.** US state laws on minors and social features differ and are changing. A [June 2026 legal summary](https://www.loeb.com/en/insights/publications/2026/06/childrens-online-privacy-2026-state-app-store-design-code-and-social-media-laws) lists states that require a parent's consent for some minors' social accounts, including Tennessee, Ohio and Nebraska, with several laws being challenged in court. We have not established which ones would cover a site this small. The recommendation is to open friends and posts to adults first, and to 13–17s only after legal advice. This is an open decision (section 13).
+- The feed is in date order, with no autoplay, recommendations or streak-loss alerts. California limits [personalized feeds and autoplay for under-16s](https://www.commonsensemedia.org/articles/california-just-put-new-limits-on-kids-social-media) from January 1, 2027.
 - Publish a plain-language privacy page before accounts go live.
 - The existing test clips show other people. They must not be committed, published or used in screenshots without permission.
 
@@ -160,7 +207,7 @@ C4 matters because the evidence is mixed. A [study of 20 elite men](https://dspa
 
 **Flow:** video → timestamped frames → landmarks → key moments → measurements with confidence → rules → report. Every stage after landmarks is plain code with no browser dependency, so it can be tested with recorded landmark data.
 
-**Data saved:** `profiles` (user, handedness, role), `sessions` (date, discipline, camera view, frame rate, app version), `deliveries` (session, key-moment times, measurements with ranges and confidence), and `findings` (session, rule, result, confidence). Deleting a user removes all of their rows.
+**Data saved:** `profiles` (user, username, handedness, role), `sessions` (date, discipline, camera view, frame rate, app version), `deliveries` (session, key-moment times, measurements with ranges and confidence), and `findings` (session, rule, result, confidence). Friends and posts add `practice_logs`, `friendships`, `posts` (a copy of only the fields the player chose), `reactions`, `blocks` and `reports`. Professional profiles are a versioned file in the repository, not user data. Deleting a user removes all of their rows.
 
 ### Staying free
 
@@ -181,6 +228,7 @@ No accuracy claim appears on the site until it comes from this process.
 3. **Angles:** compare with angles drawn by hand on side-on frames. This checks against human judgment, not lab truth. Show degrees only if the typical error is under 10 degrees. **[assumed]**
 4. **Repeatability:** the same clip gives the same result every time.
 5. **Advice:** a qualified coach reviews reports on at least 20 clips and marks each finding right, wrong or unclear.
+6. **Closest professional:** two people profile each professional separately and agree on at least 80% of features. Across one player's session, at least 80% of deliveries give the same name. **[assumed]**
 
 ### Footage available now
 
@@ -200,13 +248,16 @@ Nine private test clips are available outside the repository. Two longer indoor 
 | Release | Contents | Done when |
 |---|---|---|
 | 0. Tracking proof | Body tracking runs on the existing clips | The bowler is tracked through release on at least 5 of the 7 behind-view clips, or we know why not |
-| 1. Bowling from uploads | V1–V5, T1–T4, B1–B4, C1–C5, S1, S2, S4 | Key-moment target met; speed and angles labeled "experimental" if side-on footage is still missing |
+| 1. Bowling from uploads | V1–V5, T1–T4, B1–B4, C1–C5, S1–S7 with named bowlers | Key-moment and closest-professional targets met; speed and angles labeled "experimental" if side-on footage is still missing |
 | 2. Accounts and history | H1–H4, privacy page | One user cannot read another's data, shown by an automated test; deletion works |
 | 3. Webcam | V6 | Works on current Chrome, Edge and Safari |
-| 4. Batting | A1, A2, batting styles | Coach review complete on batting clips |
-| 5. Later | B5, B6, A3, S3 | Planned separately |
+| 4. Batting | A1, A2, named batters | Coach review complete on batting clips |
+| 5. Friends and posts | F1–F8, then F9 | Age rule decided; automated tests show that non-friends, blocked users and signed-out visitors cannot read a friends-only post; reports reach a person |
+| 6. Later | B5, B6, A3, S8, F10 | Planned separately |
 
 Release 0 comes first because the bowler is small in the net clips. If tracking fails there, the filming guide and the product's promises have to change.
+
+Friends and posts come after batting because a feed needs something worth posting and people to see it. They depend only on release 2, so they can move earlier if wanted.
 
 ## 11. Success measures
 
@@ -221,13 +272,17 @@ Release 0 comes first because the bowler is small in the net clips. If tracking 
 |---|---|
 | Tracking is too weak on small or blurred players | Release 0 tests this first; crop to the player before tracking |
 | Users trust rough numbers too much | Ranges, confidence labels, and no degrees until validated |
+| A named match looks random or flattering | Show the shared features and match strength; test that it is stable across a session |
+| A professional or board objects to the use of a name | Names only, no images or logos, clear "not endorsed" notice, remove on request |
+| Friends feature is misused or exposes a young player | Mutual friends only, no free text, block and report, adults first |
+| The feed is empty at launch | Logs are useful alone; invite links bring in teammates |
 | Advice is wrong for a particular player | Sourced rules, coach review, at most two fixes |
 | Slow phones | Offer the smaller model; allow trimming |
 | Existing apps already do speed and technique | Compete on clear coaching, honesty about certainty, privacy and price |
 
 ## 13. Decisions to confirm
 
-**Confirmed by the owner:** bowling and batting; pace and spin from the start; upload and webcam; net and match footage; style types before named pros; public with accounts; free; Supabase and Vercel.
+**Confirmed by the owner:** bowling and batting; pace and spin from the start; upload and webcam; net and match footage; named professionals from launch (replaces the earlier choice of style types first); friends and shared practice sessions; public with accounts; free; Supabase and Vercel.
 
 **Assumed, please correct if wrong:**
 
@@ -236,5 +291,10 @@ Release 0 comes first because the bowler is small in the net clips. If tracking 
 3. Accounts are limited to ages 13 and over.
 4. The app is React, Vite and TypeScript.
 5. The numeric targets in sections 9 and 11.
+6. Posts carry results only, with no captions or comments at first.
+7. Friends and posts are built after batting.
+8. The candidate professionals in section 6.
+
+**Needs a decision:** whether friends and posts open to adults first (recommended) or to everyone 13 and over after legal advice.
 
 **Still open:** the handedness of the player in each test clip, whether a radar gun is available, and who the reviewing coach will be.
