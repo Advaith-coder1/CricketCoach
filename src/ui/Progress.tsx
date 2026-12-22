@@ -51,7 +51,7 @@ export default function Progress({ account }: { account: Account }) {
         {list?.map((s) => (
           <section className="post" key={s.id}>
             <header><h2>{KIND[s.discipline]}</h2><span>{day(s.practiced_on)}</span></header>
-            <p>{[s.balls && `${s.balls} ${s.discipline === 'batting' && s.source === 'video' ? 'shots' : 'balls'}`, s.minutes && `${s.minutes} minutes`, s.focus && FOCUS[s.focus], s.speed_low && `about ${s.speed_low} to ${s.speed_high} km/h`].filter(Boolean).join(', ')}</p>
+            <p>{[s.balls && `${s.balls} ${s.discipline === 'batting' && s.source === 'video' ? 'shot' : 'ball'}${s.balls === 1 ? '' : 's'}`, s.minutes && `${s.minutes} minutes`, s.focus && FOCUS[s.focus], s.speed_low && `about ${s.speed_low} to ${s.speed_high} km/h`].filter(Boolean).join(', ')}</p>
             {s.fixes.length > 0 && <p><b>Work on:</b> {s.fixes.map(ruleTitle).filter(Boolean).join(', ')}</p>}
             {s.strengths.length > 0 && <p><b>Doing well:</b> {s.strengths.map(ruleTitle).filter(Boolean).join(', ')}</p>}
             {change(s, list) && <p>{change(s, list)}</p>}

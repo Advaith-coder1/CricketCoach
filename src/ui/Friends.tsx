@@ -66,7 +66,7 @@ export default function Friends({ account, invite }: { account: Account; invite:
               return (
                 <article className="post" key={p.id}>
                   <header><h3>{mine ? 'You' : p.profiles?.username ?? 'Someone'}</h3><span>{day(c.practiced_on)}</span></header>
-                  <p>{[KIND[c.discipline], c.balls && `${c.balls} ${c.discipline === 'batting' ? 'balls faced' : 'balls'}`, c.minutes && `${c.minutes} minutes`, c.focus && FOCUS[c.focus], c.speed && `about ${c.speed[0]} to ${c.speed[1]} km/h`].filter(Boolean).join(', ')}</p>
+                  <p>{[KIND[c.discipline], c.balls && `${c.balls} ${c.balls === 1 ? 'ball' : 'balls'}${c.discipline === 'batting' ? ' faced' : ''}`, c.minutes && `${c.minutes} minutes`, c.focus && FOCUS[c.focus], c.speed && `about ${c.speed[0]} to ${c.speed[1]} km/h`].filter(Boolean).join(', ')}</p>
                   {!!good?.length && <p><b>Doing well:</b> {good.join(', ')}</p>}
                   {title && <p><b>Working on:</b> {title}</p>}
                   {c.professional && <p><b>Moves most like:</b> {c.professional}</p>}
